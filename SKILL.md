@@ -7,9 +7,9 @@ description: 为 Google Antigravity 桌面客户端（Agent Manager）安装、�
 
 为 Google Antigravity（Agent Manager）注入中文翻译引擎的汉化插件。
 
-- 当前版本：**v1.7.0**
-- 已验证客户端：Antigravity **2.35.1**（Windows 实测；macOS / Linux 提供同逻辑脚本）
-- 词典规模：7,614 条整句词条 + 314 条动态正则规则
+- 当前版本：**v1.8.0**
+- 已验证客户端：Antigravity **2.43.0**（Windows 实测；macOS / Linux 提供同逻辑脚本）
+- 词典规模：9,404 条整句词条 + 429 条动态正则规则
 - 包内自带的 Windows 免安装 Python 运行时，用户机器无需任何环境
 
 ## 适用对象
@@ -18,7 +18,7 @@ description: 为 Google Antigravity 桌面客户端（Agent Manager）安装、�
 - Electron 结构：`resources/app.asar` + `dist/preload.js`
 - 典型请求：安装汉化 / 客户端更新后恢复 / 还原英文 / 注册开机自动修复 / 排查「装完打不开」
 
-## 工作方式（v1.7.0）
+## 工作方式（v1.8.0）
 
 1. 解包 `app.asar`（`asar.py` 纯 Python 实现，无需 Node.js）。
 2. **只追加注入（保留第三方补丁）**：向入口文件末尾追加带标记的补丁块
@@ -43,7 +43,7 @@ description: 为 Google Antigravity 桌面客户端（Agent Manager）安装、�
 
 ### 插件包（推荐，用户无需任何环境）
 
-1. 下载并解压 `Antigravity-zh-plugin-v1.7.0.zip`，得到 `Antigravity汉化插件-v1.7.0` 文件夹。
+1. 下载并解压 `Antigravity-zh-plugin-v1.8.0.zip`，得到 `Antigravity汉化插件-v1.8.0` 文件夹。
 2. 完全退出 Antigravity（含托盘；脚本也会自动关闭）。
 3. 双击 **`安装汉化插件.bat`**：自动关闭客户端 → 备份 → 注入 → 结构校验 → 冒烟测试 → 启动客户端。
    看到中文界面即成功；若冒烟失败会自动回滚官方原版并提示原因。
@@ -117,7 +117,7 @@ python install.py --asar "D:\Portable\Antigravity\resources\app.asar"   :: 手�
 ## 打包发布
 
 ```bat
-python build_release.py           :: 生成 dist\Antigravity-zh-plugin-v1.7.0.zip（内置 runtime\）及 .sha256
+python build_release.py           :: 生成 dist\Antigravity-zh-plugin-v1.8.0.zip（内置 runtime\）及 .sha256
 python build_release.py --slim    :: 不内置 Python 运行时
 ```
 

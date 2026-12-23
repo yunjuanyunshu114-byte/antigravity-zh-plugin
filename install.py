@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Antigravity 中文汉化安装器 v1.7.0（纯 Python 零依赖）
+Antigravity 中文汉化安装器 v1.8.0（纯 Python 零依赖）
 ====================================================
 为 Google Antigravity 桌面客户端注入中文翻译引擎。
 
-v1.7.0 设计要点（安全第一 + 全面适配 2.35.1）：
+v1.8.0 设计要点（安全第一 + 全面适配 2.43.0）：
 - 只向入口文件末尾【追加】带 BEGIN/END 标记的补丁块，不改动官方原有代码；
   更新注入时按成对 BEGIN/END 标记精准替换，完整保留第三方补丁（如猫娘插件）。
   每个补丁块整体 try/catch 包裹，任何补丁自身出错都不会影响客户端启动。
@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import asar  # noqa: E402
 
-TOOLKIT_VERSION = "1.7.0"
+TOOLKIT_VERSION = "1.8.0"
 TAG = "Antigravity Chinese Translation Injection v5-appendonly"
 DICT_PLACEHOLDER = "__DICT_ITEMS__"
 ENGINE_START_MARKER = "(function() {\n  const dictionary = {"
@@ -499,6 +499,11 @@ MENU_LABELS = {
     "View MCP servers": "查看 MCP 服务器",
     "Speech": "语音", "Start Speaking": "开始朗读", "Stop Speaking": "停止朗读",
     "Back": "后退", "Forward": "前进", "Refresh": "刷新",
+    # 桌面智能体托盘菜单（2.43.0 desktopTrayController）
+    "Review in Hub": "在 Hub 中查看",
+    "Deny && Stop": "拒绝并停止",
+    "Stop all desktop agents": "停止所有桌面智能体",
+    "Agent": "智能体",
 }
 MENU_ROLES = {
     "undo": "撤销", "redo": "重做", "cut": "剪切", "copy": "复制", "paste": "粘贴",
@@ -560,6 +565,10 @@ DIALOG_LABELS = {
     "Select a passkey account to continue:": "选择一个通行密钥账号以继续：",
     "Connection info": "连接信息",
     "The connection was closed before it finished.": "连接在完成前已关闭。",
+    # 剪贴板访问确认弹窗（2.43.0 webviewBrowser）
+    "Clipboard access": "剪贴板访问权限",
+    "Only allow clipboard access if you expect this site to paste text or data.": "仅当您预期此网站需要粘贴文本或数据时才允许访问剪贴板。",
+    "Block": "阻止",
 }
 
 
@@ -774,6 +783,12 @@ DIALOG_PATCH_JS = """(function () {
       if (m) return '仅当您刚才主动选择在此窗口中使用组织账号登录时才继续。' + m[1] + ' 将获得您组织的 Google Cloud 账号访问权限。';
       m = /^Continue only if you just chose to sign in from the (.+?) window\\.\\s*Your browser opens the sign-in page; once you sign in,\\s*(.+?)\\s+gets access to that account\\.$/i.exec(t);
       if (m) return '仅当您刚才主动选择从 ' + m[1] + ' 窗口登录时才继续。浏览器将打开登录页面；登录完成后，' + m[2] + ' 将获得该账号的访问权限。';
+      m = /^(.+?) wants to read your clipboard\\.$/i.exec(t);
+      if (m) return m[1] + ' 想要读取您的剪贴板。';
+      m = /^Could not load (.+?) \\((.+)\\)\\.$/i.exec(t);
+      if (m) return '无法加载 ' + m[1] + '（' + m[2] + '）。';
+      m = /^The window stopped unexpectedly \\((.+)\\)\\.$/i.exec(t);
+      if (m) return '窗口意外停止（' + m[1] + '）。';
       return s;
     }
     function patchOptions(o) {
