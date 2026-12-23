@@ -1037,6 +1037,8 @@
 
   const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, CODE: 1, PRE: 1, NOSCRIPT: 1, KBD: 1, SAMP: 1, VAR: 1 };
   const SKIP_SELECTOR = [
+    '[data-testid="user-message-content"] [data-quotable="true"]',
+    '.context-scope-mention .inline-pill[data-uri]',
     '[contenteditable="true"]',
     '[data-language]', '[data-code]', '[data-line]', '[data-line-number]',
     '[role="code"]',
