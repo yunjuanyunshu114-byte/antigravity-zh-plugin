@@ -8,9 +8,9 @@
 
 | 项目 | 说明 |
 | --- | --- |
-| 当前版本 | **v1.8.1** |
+| 当前版本 | **v1.8.2** |
 | 已验证客户端 | Antigravity **2.43.0**（Windows 实测；macOS / Linux 提供同逻辑脚本） |
-| 词典规模 | 9,404 条整句词条 + 434 条动态正则规则 |
+| 词典规模 | 9,434 条整句词条 + 434 条动态正则规则 |
 | 插件包 | 约 **11 MB**，内置 Windows 免安装 Python 运行时 |
 | 旧版备份 | **v1.5.0**（适配 Antigravity 2.32.1）：[源码备份分支 `backup/v1.5.0`](https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin/tree/backup/v1.5.0) · [Release 下载](https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin/releases/tag/v1.5.0) |
 | 许可证 | [MIT](LICENSE) |
@@ -36,13 +36,13 @@
 ### 第一步：下载插件包
 
 打开 [Releases](https://github.com/yunjuanyunshu114-byte/antigravity-zh-plugin/releases/latest)，下载
-**`Antigravity-zh-plugin-v1.8.1.zip`**（约 11 MB）。
+**`Antigravity-zh-plugin-v1.8.2.zip`**（约 11 MB）。
 
 > 下载后可以用同一页面提供的 `.sha256` 文件校验完整性，见[杀软误报或下载被拦截](#杀软误报或下载被拦截)。
 
 ### 第二步：解压
 
-把 zip 解压到任意位置（例如 `D:\Tools\`），得到文件夹 **`Antigravity汉化插件-v1.8.1`**。
+把 zip 解压到任意位置（例如 `D:\Tools\`），得到文件夹 **`Antigravity汉化插件-v1.8.2`**。
 
 插件包已内置 Python 运行时，**不需要 git、不需要命令行、不需要自己装 Python**。
 
@@ -106,7 +106,7 @@ Antigravity 自动更新时，官方 `app.asar` 会覆盖汉化补丁——这�
 `python install.py <参数>`；插件包内可用自带的 `runtime\python.exe`：
 
 ```bat
-cd /d "C:\Users\<你>\Downloads\Antigravity汉化插件-v1.8.1"
+cd /d "C:\Users\<你>\Downloads\Antigravity汉化插件-v1.8.2"
 runtime\python.exe install.py --status
 ```
 
@@ -192,7 +192,7 @@ try {
   "dict_sha256": "…",
   "injected_sha256": "…",
   "injected_at": "2026-12-23 17:45:00",
-  "toolkit_version": "1.8.1"
+  "toolkit_version": "1.8.2"
 }
 ```
 
@@ -251,7 +251,7 @@ v1.5.0 起安装器自带冒烟自检：如果注入后客户端起不来，会�
 - **下载被浏览器/SmartScreen 拦截**：选择「保留」，或用 Release 页面提供的 `.sha256` 校验文件：
 
   ```bat
-  certutil -hashfile "C:\Users\<你>\Downloads\Antigravity-zh-plugin-v1.8.1.zip" SHA256
+  certutil -hashfile "C:\Users\<你>\Downloads\Antigravity-zh-plugin-v1.8.2.zip" SHA256
   ```
 
   与 `.sha256` 文件里的值一致即可放心。
@@ -343,6 +343,12 @@ A：`sudo xattr -rd com.apple.quarantine /Applications/Antigravity.app`；安装
 
 ## 更新日志
 
+### v1.8.2（2026-12-23）
+
+- **修复原生右键菜单在 Plugin Hub 托管下未汉化的问题**：在 `install.py` 的 `MENU_PATCH_JS` 中新增 `resolveRealElectron()`，绕过 Plugin Hub `ipc_guard` `Proxy` 对 `electron.Menu` / `electron.Tray` 类执行 `.bind()` 导致静态方法与原型丢失的问题；同时补齐 `Menu.prototype.popup` 拦截与已挂载菜单自动刷新
+- **主进程菜单词典自包含加载**：`loadExternalMenuDict()` 支持优先读取插件自带的 `dicts/zh_cn.json`，再叠加 `~/.antigravity-zh/zh-CN.json` 热重载词典，全新 Plugin Hub 安装也能完整汉化右键菜单
+- **补全 Antigravity 2.43.0 右键菜单与词条**：补齐项目/工作区/工作树/编辑器右键菜单标签（`Pin Project`、`Copy Project Name`、`Project Settings`、`Show in File Explorer`、`Delete Project`、`Cut`/`Copy`/`Paste`/`Select All`、`Show in ...` 与 `Move to Group: ...` 动态规则），词典由 9,404 条扩充至 **9,434** 条（**+30** 条）
+
 ### v1.8.1（2026-12-23）
 
 - **模型选择器保留原始英文**：在 `dicts/engine.js`（`v5.3`）新增适配 Antigravity `2.43.0` 全量 `data-testid` 的 `isModelSelectorContext` 跳过规则，输入框模型选择按钮、模型下拉列表、`Orchestrator` 编排器行/子菜单、思考强度选项、模式预设、自定义模型及设置页编排器模型下拉按钮均保持原版英文显示
@@ -413,14 +419,14 @@ python install.py --asar "D:\Portable\Antigravity\resources\app.asar"   :: 手�
 ### 打包发布
 
 ```bat
-python build_release.py          :: 生成 dist\Antigravity-zh-plugin-v1.8.1.zip（内置 runtime\）及 .sha256
+python build_release.py          :: 生成 dist\Antigravity-zh-plugin-v1.8.2.zip（内置 runtime\）及 .sha256
 python build_release.py --slim   :: 不内置运行时（约 250 KB，需系统已装 Python）
 ```
 
 插件包结构（解压即用）：
 
 ```text
-Antigravity汉化插件-v1.8.1/
+Antigravity汉化插件-v1.8.2/
 ├── 安装汉化插件.bat          ← 双击这个
 ├── 还原官方原版.bat
 ├── 汉化并启动.bat            ← 客户端更新后双击这个

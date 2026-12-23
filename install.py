@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Antigravity 中文汉化安装器 v1.8.1（纯 Python 零依赖）
+Antigravity 中文汉化安装器 v1.8.2（纯 Python 零依赖）
 ====================================================
 为 Google Antigravity 桌面客户端注入中文翻译引擎。
 
-v1.8.1 设计要点（安全第一 + 全面适配 2.43.0）：
+v1.8.2 设计要点（安全第一 + 全面适配 2.43.0）：
 - 只向入口文件末尾【追加】带 BEGIN/END 标记的补丁块，不改动官方原有代码；
   更新注入时按成对 BEGIN/END 标记精准替换，完整保留第三方补丁（如猫娘插件）。
   每个补丁块整体 try/catch 包裹，任何补丁自身出错都不会影响客户端启动。
@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import asar  # noqa: E402
 
-TOOLKIT_VERSION = "1.8.1"
+TOOLKIT_VERSION = "1.8.2"
 TAG = "Antigravity Chinese Translation Injection v5-appendonly"
 DICT_PLACEHOLDER = "__DICT_ITEMS__"
 ENGINE_START_MARKER = "(function() {\n  const dictionary = {"
@@ -504,6 +504,45 @@ MENU_LABELS = {
     "Deny && Stop": "拒绝并停止",
     "Stop all desktop agents": "停止所有桌面智能体",
     "Agent": "智能体",
+    # 项目 / 工作区 / 编辑器原生右键菜单（2.43.0）
+    "Pin Project": "置顶项目",
+    "Copy Project Name": "复制项目名称",
+    "Project Settings": "项目设置",
+    "Show in File Explorer": "在文件资源管理器中显示",
+    "Show in File Manager": "在文件管理器中显示",
+    "Show in Finder": "在访达中显示",
+    "Delete Project": "删除项目",
+    "Pin Workspace": "置顶工作区",
+    "Copy Workspace Name": "复制工作区名称",
+    "Workspace Settings": "工作区设置",
+    "Delete Workspace": "删除工作区",
+    "Pin Worktree": "置顶工作树",
+    "Copy Worktree Name": "复制工作树名称",
+    "Delete Worktree": "删除工作树",
+    "Delete Conversation": "删除对话",
+    "Delete Group": "删除分组",
+    "Delete Side Question": "删除侧边提问",
+    "Rename Project": "重命名项目",
+    "Rename Workspace": "重命名工作区",
+    "Rename Conversation": "重命名对话",
+    "Rename Group": "重命名分组",
+    "Mark All as Read": "全部标为已读",
+    "Close Panel": "关闭面板",
+    "Open in New Window": "在新窗口中打开",
+    "Open in side pane": "在侧边栏中打开",
+    "Open in tab": "在标签页中打开",
+    "Paste as Plain Text": "粘贴为纯文本",
+    "Clear": "清除",
+    "Archive conversation": "归档对话",
+    "Pin conversation": "置顶对话",
+    "Unpin conversation": "取消置顶对话",
+    "Copy code": "复制代码",
+    "Remove from Workspace": "从工作区中移除",
+    "Save video": "保存视频",
+    "Save Image As…": "图片另存为…",
+    "Save As...": "另存为...",
+    "Save As…": "另存为…",
+    "Search with Google": "使用 Google 搜索",
 }
 MENU_ROLES = {
     "undo": "撤销", "redo": "重做", "cut": "剪切", "copy": "复制", "paste": "粘贴",
@@ -581,7 +620,27 @@ def _js_map(d):
 
 MENU_PATCH_JS = """(function () {
   try {
-    var electron = require('electron');
+    function resolveRealElectron() {
+      var e = null;
+      try { e = require('electron'); } catch (_) {}
+      if (e && e.Menu && typeof e.Menu.buildFromTemplate === 'function') return e;
+      try {
+        if (require.main && typeof require.main.require === 'function') {
+          var e2 = require.main.require('electron');
+          if (e2 && e2.Menu && typeof e2.Menu.buildFromTemplate === 'function') return e2;
+        }
+      } catch (_) {}
+      try {
+        var Mod = require('module');
+        if (Mod && typeof Mod._load === 'function') {
+          var e3 = Mod._load('electron', null, false);
+          if (e3 && e3.Menu && typeof e3.Menu.buildFromTemplate === 'function') return e3;
+        }
+      } catch (_) {}
+      return e;
+    }
+
+    var electron = resolveRealElectron();
     var Menu = electron && electron.Menu;
     if (!Menu || Menu.__AG_ZH_MENU__) return;
     var LABELS = __MENU_LABELS__;
@@ -595,25 +654,31 @@ MENU_PATCH_JS = """(function () {
       '重启以应用更新': 'Restart to Update'
     };
 
+    function mergeDictFile(filePath, next, nextLow) {
+      var fs = require('fs');
+      if (!filePath || !fs.existsSync(filePath)) return;
+      var raw = fs.readFileSync(filePath, 'utf-8');
+      var parsed = JSON.parse(raw);
+      var items = parsed.translations || parsed;
+      for (var k in items) {
+        if (!Object.prototype.hasOwnProperty.call(items, k)) continue;
+        if (k.indexOf('__') === 0 || typeof items[k] !== 'string') continue;
+        next[k] = items[k];
+        var lk = k.toLowerCase();
+        nextLow[lk] = items[k];
+      }
+    }
+
     function loadExternalMenuDict() {
       try {
-        var fs = require('fs');
         var os = require('os');
         var path = require('path');
-        var extPath = path.join(os.homedir(), '.antigravity-zh', 'zh-CN.json');
-        if (!fs.existsSync(extPath)) return;
-        var raw = fs.readFileSync(extPath, 'utf-8');
-        var parsed = JSON.parse(raw);
-        var items = parsed.translations || parsed;
         var next = Object.create(null);
         var nextLow = Object.create(null);
-        for (var k in items) {
-          if (!Object.prototype.hasOwnProperty.call(items, k)) continue;
-          if (k.indexOf('__') === 0 || typeof items[k] !== 'string') continue;
-          next[k] = items[k];
-          var lk = k.toLowerCase();
-          if (!Object.prototype.hasOwnProperty.call(nextLow, lk)) nextLow[lk] = items[k];
+        if (typeof __dirname === 'string' && __dirname) {
+          try { mergeDictFile(path.join(__dirname, 'dicts', 'zh_cn.json'), next, nextLow); } catch (e) {}
         }
+        try { mergeDictFile(path.join(os.homedir(), '.antigravity-zh', 'zh-CN.json'), next, nextLow); } catch (e) {}
         EXT_DICT = next;
         EXT_DICT_LOWER = nextLow;
       } catch (e) {}
@@ -652,6 +717,10 @@ MENU_PATCH_JS = """(function () {
       if (m) return tr(m[1], depth + 1) + '（默认）';
       m = /^Open in (.+)$/i.exec(s);
       if (m) return '在 ' + tr(m[1], depth + 1) + ' 中打开';
+      m = /^Show in (.+)$/i.exec(s);
+      if (m) return '在 ' + tr(m[1], depth + 1) + ' 中显示';
+      m = /^Move to Group:\\s*(.+)$/i.exec(s);
+      if (m) return '移动到分组：' + m[1];
       m = /^Pin Entire (.+)$/i.exec(s);
       if (m) return joinCn('置顶整个', tr(m[1], depth + 1));
       m = /^Unpin (.+)$/i.exec(s);
@@ -722,6 +791,23 @@ MENU_PATCH_JS = """(function () {
         return origBuild.apply(this, arguments);
       };
     }
+    if (Menu.prototype && typeof Menu.prototype.popup === 'function' && !Menu.prototype.__AG_ZH_POPUP__) {
+      var origPopup = Menu.prototype.popup;
+      Menu.prototype.popup = function () {
+        try { if (Array.isArray(this.items)) this.items.forEach(walk); } catch (e) {}
+        return origPopup.apply(this, arguments);
+      };
+      Menu.prototype.__AG_ZH_POPUP__ = true;
+    }
+    try {
+      if (typeof Menu.getApplicationMenu === 'function') {
+        var curAppMenu = Menu.getApplicationMenu();
+        if (curAppMenu && Array.isArray(curAppMenu.items)) {
+          curAppMenu.items.forEach(walk);
+          Menu.setApplicationMenu(curAppMenu);
+        }
+      }
+    } catch (e) {}
     var Tray = electron && electron.Tray;
     if (Tray && Tray.prototype && typeof Tray.prototype.setContextMenu === 'function' && !Tray.prototype.__AG_ZH_TRAY__) {
       var origTraySet = Tray.prototype.setContextMenu;
