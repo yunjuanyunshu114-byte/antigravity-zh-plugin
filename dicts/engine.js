@@ -730,7 +730,21 @@
     [/^Can[’']t create this path\s*[—-]\s*[“"](.+)[”"] is a file,\s*not a folder\.$/i, '无法创建此路径——“$1”是文件，而不是文件夹。'],
     [/^Cannot add folder:\s*"(.+)" is not a valid folder location\.$/i, '无法添加文件夹：“$1”不是有效的文件夹位置。'],
     [/^Voice [Ss]peed,\s*(.+)$/i, '语速，$1'],
-    [/^(\d+)% left$/i, '剩余 $1%'],
+    [/^(\d+(?:\.\d+)?)%\s*left$/i, '剩余 $1%'],
+    [/^%\s*left$/i, '% 剩余'],
+    [/^(Weekly limit|Daily limit|5-?Hour limit|\d+\s*[smhd]\s+limit),\s*(resets? in .+)$/i, function (m, prefix, resetPart) {
+      var p = /^weekly/i.test(prefix) ? '每周限额'
+        : /^daily/i.test(prefix) ? '每日限额'
+        : /^5-?hour/i.test(prefix) ? '5 小时限额'
+        : prefix.replace(/^(\d+)\s*([smhd])\s+limit$/i, function (_, n, u) {
+            return n + ' ' + { s: '秒', m: '分钟', h: '小时', d: '天' }[u.toLowerCase()] + '限额';
+          });
+      var r = translateString(resetPart);
+      return p + '，' + (r || resetPart);
+    }],
+    [/^(\d+)\s*([smhd])\s+limit$/i, function (m, n, u) {
+      return n + ' ' + { s: '秒', m: '分钟', h: '小时', d: '天' }[u.toLowerCase()] + '限额';
+    }],
     [/^(\d+) comments?$/i, '$1 条批注'],
     [/^\+(\d+) more$/i, '另有 $1 项'],
     [/^(\d+) results?$/i, '$1 条结果'],
@@ -810,9 +824,11 @@
     [/^[Rr]esets? in (\d+)\s*(?:h|hours?)\.?$/, '$1 小时后重置'],
     [/^[Rr]esets? in (\d+)\s*(?:m|mins?|minutes?)\.?$/, '$1 分钟后重置'],
     [/^[Rr]esets? in (\d+)\s*(?:s|secs?|seconds?)\.?$/, '$1 秒后重置'],
+    [/^[Rr]esets? in <\s*1\s*m(?:in)?\.?$/i, '不到 1 分钟后重置'],
     [/^[Rr]esets? in less than a minute\.?$/i, '不到 1 分钟后重置'],
     [/^[Rr]esets? in a few seconds\.?$/i, '几秒后重置'],
     [/^[Rr]esets? soon\.?$/i, '即将重置'],
+    [/^[Rr]esets? in (\d+\s*(?:天|小时|分钟|分|秒)(?:[\s,]+\d+\s*(?:天|小时|分钟|分|秒))*)\.?$/i, function (m, body) { return body.replace(/\s*,\s*/g, ' ') + '后重置'; }],
     [/^[Rr]efreshes? in (\d+)\s*(?:d|days?)[,\s]+(\d+)\s*(?:h|hours?)[,\s]+(\d+)\s*(?:m|mins?|minutes?)\.?$/, '$1 天 $2 小时 $3 分钟后重置刷新'],
     [/^[Rr]efreshes? in (\d+)\s*(?:d|days?)[,\s]+(\d+)\s*(?:h|hours?)\.?$/, '$1 天 $2 小时后重置刷新'],
     [/^[Rr]efreshes? in (\d+)\s*(?:h|hours?)[,\s]+(\d+)\s*(?:m|mins?|minutes?)\.?$/, '$1 小时 $2 分钟后重置刷新'],
@@ -1165,6 +1181,116 @@
     '[class*="font-mono"][class*="rounded-xl"]'
   ].join(',');
   const TRIGGER_SELECTOR = '[data-testid="thinking-collapsible-trigger"],[data-testid="worked-for-collapsible"],[data-testid="tool-group-collapsible"]';
+  // 模型选择器内的用量/套餐/API Key 入口始终保留汉化
+  const MODEL_SELECTOR_ALLOW_SELECTOR = [
+    '[data-testid="model-selector-view-usage"]',
+    '[data-testid="model-selector-plan-footer"]',
+    '[data-testid="model-selector-api-key-note"]',
+    '[data-testid="model-selector-manage-api-key"]',
+    '[data-testid="model-selector-picker-quota"]'
+  ].join(',');
+
+  // 模型选择器（2.43.0 全量 testId）保留原始英文：触发按钮、模型列表、Orchestrator 行/子菜单、思考强度、模式预设、自定义模型
+  const MODEL_SELECTOR_SKIP_SELECTOR = [
+    '[data-testid="model-selector-trigger"]',
+    '[data-testid="model-selector-trigger-label"]',
+    '[data-testid="model-selector-header"]',
+    '[data-testid="model-selector-header-refresh"]',
+    '[data-testid="model-selector-item"]',
+    '[data-testid="model-selector-custom-item"]',
+    '[data-testid="model-selector-edit-custom-model"]',
+    '[data-testid="model-selector-orchestrator"]',
+    '[data-testid="model-selector-orchestrator-model"]',
+    '[data-testid="model-selector-effort-group"]',
+    '[data-testid="model-selector-effort-group-row"]',
+    '[data-testid="model-selector-effort-header"]',
+    '[data-testid="model-selector-effort-info"]',
+    '[data-testid="model-selector-effort-option"]',
+    '[data-testid="model-selector-row-label"]',
+    '[data-testid="model-selector-row-label-text"]',
+    '[data-testid="model-selector-picker-row"]',
+    '[data-testid="model-selector-picker-effort-box"]',
+    '[data-testid="model-selector-mode-row"]',
+    '[data-testid="model-selector-mode-pill"]',
+    '[data-testid="model-selector-mode-back"]',
+    '[data-testid="model-selector-plan-locked-group"]',
+    '[data-testid="model-selector-plan-locked-header"]',
+    '[data-testid="model-selector-plan-locked-item"]',
+    '[data-testid="model-selector-scroll-container"]',
+    '[data-testid="model-selector-empty"]',
+    '[data-testid="model-selector-loading"]',
+    '[data-testid="model-selector-add-custom-model"]',
+    '[data-testid="model-selector-refresh"]',
+    '[data-testid="orchestrator-picker-row"]',
+    '[data-testid="orchestrator-picker-effort"]',
+    '[data-testid="orchestrator-picker-default"]',
+    '[data-model-label]'
+  ].join(',');
+
+  const MODEL_PANEL_LIST_MARKERS = [
+    '[data-testid="model-selector-header"]',
+    '[data-testid="model-selector-effort-group"]',
+    '[data-testid="model-selector-item"]',
+    '[data-testid="model-selector-orchestrator"]',
+    '[data-testid="model-selector-mode-row"]',
+    '[data-testid="model-selector-picker-row"]',
+    '[data-testid="model-selector-scroll-container"]',
+    '[data-testid="model-selector-empty"]'
+  ].join(',');
+
+  const MODEL_SUBMENU_MARKERS = [
+    '[data-testid="model-selector-effort-header"]',
+    '[data-testid="model-selector-effort-option"]',
+    '[data-testid="orchestrator-picker-row"]',
+    '[data-testid="orchestrator-picker-effort"]',
+    '[data-testid="orchestrator-picker-default"]',
+    '[data-testid="model-selector-picker-row"]'
+  ].join(',');
+
+  function isModelSelectorContext(element) {
+    if (!element || !element.closest) return false;
+    // 0) 放行模型选择面板内的用量入口 / 套餐底部 / API Key 说明 / 配额文字
+    if (element.closest(MODEL_SELECTOR_ALLOW_SELECTOR)) return false;
+
+    // 1) 模型选择按钮、标题、列表项、思考强度/编排器/模式预设/自定义模型
+    if (element.closest(MODEL_SELECTOR_SKIP_SELECTOR)) return true;
+
+    // 2) 设置页中编排器模型选择下拉按钮（保留按钮上的英文模型名/思考强度，不影响设置项标题与说明）
+    const selectTrigger = element.closest('button.agy-select-trigger');
+    if (selectTrigger && selectTrigger.closest('[data-testid="orchestrator-model"],[data-testid="orchestrator-executor-model"],[data-testid="orchestrator-model-roles"]')) {
+      return true;
+    }
+
+    // 3) 模型选择面板 [data-testid="model-selector-panel"] 内：
+    //    仅跳过模型列表区，放行同面板底部的用量入口区（"View Usage" / "View plans"）。
+    const panel = element.closest('[data-testid="model-selector-panel"]');
+    if (panel) {
+      if (element === panel) return false;
+      let topChild = element;
+      while (topChild && topChild.parentElement && topChild.parentElement !== panel) {
+        topChild = topChild.parentElement;
+      }
+      if (topChild && topChild.parentElement === panel) {
+        if (
+          (topChild.matches && topChild.matches('[data-testid="model-selector-loading"]')) ||
+          (topChild.querySelector && topChild.querySelector(MODEL_PANEL_LIST_MARKERS))
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // 4) 独立悬浮子菜单 Portal（思考强度子菜单 / 编排器模型子菜单 / 上下文窗口子菜单）：
+    //    Usage 用量明细弹窗不含上述标记，完整放行翻译。
+    const menu = element.closest('[role="menu"]');
+    if (menu && menu.querySelector && menu.querySelector(MODEL_SUBMENU_MARKERS)) {
+      return true;
+    }
+
+    return false;
+  }
+
   const skipCache = new WeakMap();
 
   function shouldSkipNode(node) {
@@ -1189,6 +1315,7 @@
         if (!(trigger && container.contains(trigger))) result = true;
       }
       if (!result && element.closest && element.closest(SKIP_SELECTOR)) result = true;
+      if (!result && isModelSelectorContext(element)) result = true;
       if (!result && element.className && typeof element.className === 'string') {
         let cur = element;
         while (cur) {
@@ -1437,7 +1564,13 @@
     }
     if (node.nodeType === Node.ELEMENT_NODE) {
       const skipped = shouldSkipNode(node);
-      if (skipped && !attrAllowedInSkipRegion(node)) return;
+      if (skipped && !attrAllowedInSkipRegion(node)) {
+        // 模型选择器列表容器虽整体跳过，但仍允许向下遍历其内部显式放行的配额/用量子节点
+        if (isModelSelectorContext(node) && node.querySelector && node.querySelector(MODEL_SELECTOR_ALLOW_SELECTOR)) {
+          for (let i = 0; i < node.childNodes.length; i++) enqueueNode(node.childNodes[i], priority);
+        }
+        return;
+      }
       translateAttributes(node);
       if (node.shadowRoot) enqueueNode(node.shadowRoot, priority);
       for (let i = 0; i < node.childNodes.length; i++) enqueueNode(node.childNodes[i], priority);
@@ -1568,7 +1701,7 @@
   // 诊断接口（DevTools Console 可查看）
   try {
     window.__AG_ZH__ = {
-      version: 'v5.2',
+      version: 'v5.3',
       dictSize: Object.keys(combinedDict).length,
       translate: translateString,
       pending: function () { return (priorityQueue.length - priorityHead) + (pendingQueue.length - pendingHead); }

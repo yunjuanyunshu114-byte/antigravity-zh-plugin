@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Antigravity 中文汉化安装器 v1.8.0（纯 Python 零依赖）
+Antigravity 中文汉化安装器 v1.8.1（纯 Python 零依赖）
 ====================================================
 为 Google Antigravity 桌面客户端注入中文翻译引擎。
 
-v1.8.0 设计要点（安全第一 + 全面适配 2.43.0）：
+v1.8.1 设计要点（安全第一 + 全面适配 2.43.0）：
 - 只向入口文件末尾【追加】带 BEGIN/END 标记的补丁块，不改动官方原有代码；
   更新注入时按成对 BEGIN/END 标记精准替换，完整保留第三方补丁（如猫娘插件）。
   每个补丁块整体 try/catch 包裹，任何补丁自身出错都不会影响客户端启动。
@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import asar  # noqa: E402
 
-TOOLKIT_VERSION = "1.8.0"
+TOOLKIT_VERSION = "1.8.1"
 TAG = "Antigravity Chinese Translation Injection v5-appendonly"
 DICT_PLACEHOLDER = "__DICT_ITEMS__"
 ENGINE_START_MARKER = "(function() {\n  const dictionary = {"
